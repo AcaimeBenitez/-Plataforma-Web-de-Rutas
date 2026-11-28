@@ -531,15 +531,6 @@ ul {
   background: var(--verde-claro);
 }
 
-.paradas {
-  margin-top: .75rem;
-  font-size: .9rem;
-}
-
-.paradas ol {
-  margin: .25rem 0 0 1.25rem;
-}
-
 /* Líneas del mapa. El CSS tiene prioridad sobre el color que pone Leaflet,
    así el modo daltonismo también las cambia */
 .linea-borde {
@@ -622,4 +613,55 @@ ul {
   stroke-width: 1;
   fill: var(--marino);
   fill-opacity: .12;
+}
+
+
+/* ==========================================================
+   Fase 5: recorrido en texto (alternativa al mapa)
+   ========================================================== */
+
+.recorrido {
+  margin-top: .6rem;
+  font-size: .9rem;
+}
+
+.recorrido summary {
+  scroll-margin-top: 70px; /* que no lo tape la barra superior en móvil */
+  min-height: 44px;
+  padding: .65rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recorrido h4 {
+  margin: .5rem 0 .35rem;
+}
+
+.recorrido ol {
+  margin-left: 1.25rem;
+}
+
+.recorrido li {
+  padding: .35rem 0 .35rem .5rem;
+  border-left: 3px solid transparent;
+}
+
+.lista-paradas .boton {
+  margin-top: .35rem;
+}
+
+/* Parada que se ve en el mapa: borde y texto, no solo color */
+.recorrido li[aria-current] {
+  border-left-color: var(--marino);
+  background: var(--blanco);
+}
+
+.recorrido li[aria-current] > strong::after {
+  content: " (en el mapa)";
+  font-weight: 400;
+}
+
+/* El enlace para saltar el mapa debe quedar por encima de las capas de Leaflet */
+.mapa .sr:focus {
+  z-index: 1100;
 }

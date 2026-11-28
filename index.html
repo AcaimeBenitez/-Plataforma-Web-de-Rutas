@@ -54,7 +54,7 @@
     <section class="panel" id="rutas" aria-labelledby="t-rutas">
       <div data-leer>
         <h1 id="t-rutas">Rutas a pie desde el Parque Tecnológico</h1>
-        <p class="lead">Todas las rutas salen del Parque Tecnológico de Fuerteventura, en Los Estancos (Puerto del Rosario). Elige una para verla en el mapa.</p>
+        <p class="lead">Todas las rutas salen del Parque Tecnológico de Fuerteventura, en Los Estancos (Puerto del Rosario). Elige una para verla en el mapa. Cada ruta tiene también su recorrido en texto, así que puedes consultarla sin usar el mapa.</p>
       </div>
 
       <p class="aviso-trazados"><strong>Aviso:</strong> los trazados y las altitudes son orientativos y no se han verificado sobre el terreno. No los uses para orientarte.</p>
@@ -94,7 +94,7 @@
         <button type="reset" class="boton">Quitar filtros</button>
       </form>
 
-      <h2 class="titulo-lista" id="t-lista">Rutas disponibles</h2>
+      <h2 class="titulo-lista" id="t-lista" tabindex="-1">Rutas disponibles</h2>
       <p class="estado" id="rutas-estado" role="status">Cargando las rutas…</p>
       <!-- Las tarjetas las crea js/rutas.js a partir de los archivos de data/ -->
       <ul class="rutas" id="lista-rutas" aria-labelledby="t-lista" data-leer></ul>
@@ -103,6 +103,8 @@
 
     <!-- Mapa: lo dibuja js/mapa.js con Leaflet dentro de #mapa-lienzo -->
     <section class="mapa" id="mapa" aria-label="Mapa interactivo de rutas" tabindex="-1">
+      <!-- Solo se ve al recibir el foco: salida rápida del mapa con teclado -->
+      <a class="sr" href="#t-lista">Saltar el mapa e ir a las rutas en texto</a>
       <div class="mapa-lienzo" id="mapa-lienzo"></div>
       <p class="mapa-vacio" id="mapa-aviso">Cargando el mapa…</p>
     </section>

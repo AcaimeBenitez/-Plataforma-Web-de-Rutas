@@ -12,6 +12,30 @@ const TRAZOS = {
 
 // ---------- Cálculos ----------
 
+const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+
+// Dirección general para ir de un punto [lon, lat] a otro
+export function rumbo(a, b) {
+  // A esta escala basta con tratar la zona como plana. Un grado de longitud
+  // mide menos que uno de latitud, y se corrige con el coseno
+  const x = (b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180);
+  const y = b[1] - a[1];
+  const grados = (Math.atan2(x, y) * 180) / Math.PI; // 0 = norte, 90 = este
+  return RUMBOS[Math.round((grados + 360) / 45) % 8];
+}
+
+// Subida y bajada acumuladas de una lista de puntos [lon, lat, altitud]
+function calcularDesnivel(puntos) {
+  let subida = 0;
+  let bajada = 0;
+  for (let i = 1; i < puntos.length; i++) {
+    const cambio = puntos[i][2] - puntos[i - 1][2];
+    if (cambio > 0) subida += cambio;
+    else bajada -= cambio;
+  }
+  return { subida: Math.round(subida), bajada: Math.round(bajada) };
+}
+
 // Distancia en metros entre dos puntos [lon, lat] (fórmula de Haversine)
 export function distanciaMetros(a, b) {
   const R = 6371000; // radio de la Tierra
@@ -38,14 +62,9 @@ function prepararRuta(geojson) {
 
   const puntos = linea.geometry.coordinates; // [lon, lat, altitud]
   const acumulado = [0]; // metros desde la salida hasta cada punto
-  let subida = 0;
-  let bajada = 0;
 
   for (let i = 1; i < puntos.length; i++) {
     acumulado.push(acumulado[i - 1] + distanciaMetros(puntos[i - 1], puntos[i]));
-    const cambio = puntos[i][2] - puntos[i - 1][2];
-    if (cambio > 0) subida += cambio;
-    else bajada -= cambio;
   }
 
   // A cada parada se le asigna el kilómetro del punto de la línea más cercano
@@ -54,21 +73,36 @@ function prepararRuta(geojson) {
     .map((f) => {
       const distancias = puntos.map((p) => distanciaMetros(p, f.geometry.coordinates));
       const cercano = distancias.indexOf(Math.min(...distancias));
-      return { ...f.properties, coordenadas: f.geometry.coordinates, km: acumulado[cercano] / 1000 };
+      return { ...f.properties, coordenadas: f.geometry.coordinates, indice: cercano, km: acumulado[cercano] / 1000 };
     })
     .sort((a, b) => a.km - b.km);
 
   const km = acumulado[acumulado.length - 1] / 1000;
+  const { subida, bajada } = calcularDesnivel(puntos);
+
+  // Un tramo va de cada parada a la siguiente (la primera y la última
+  // deben estar en los extremos de la línea)
+  const tramos = hitos.slice(1).map((fin, i) => {
+    const inicio = hitos[i];
+    return {
+      desde: inicio.nombre,
+      hasta: fin.nombre,
+      km: fin.km - inicio.km,
+      rumbo: rumbo(puntos[inicio.indice], puntos[fin.indice]),
+      ...calcularDesnivel(puntos.slice(inicio.indice, fin.indice + 1)),
+    };
+  });
 
   return {
     ...linea.properties,
     // Leaflet usa [lat, lon], al revés que GeoJSON
     latlngs: puntos.map(([lon, lat]) => [lat, lon]),
     km,
-    subida: Math.round(subida),
-    bajada: Math.round(bajada),
+    subida,
+    bajada,
     dificultad: calcularDificultad(km, subida),
     hitos,
+    tramos,
   };
 }
 
@@ -80,7 +114,8 @@ async function cargarArchivo(url) {
 
 // ---------- Utilidades ----------
 
-const formatoKm = (km) => `${km.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
+const formatoNumero = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const formatoKm = (km) => `${formatoNumero(km)} km`;
 
 // Crea un elemento con texto (con textContent, sin HTML en cadenas)
 function crear(etiqueta, texto, clase) {
@@ -130,11 +165,7 @@ export async function iniciarRutas(mapa) {
     boton.append(crear('span', `: ${ruta.nombre}`, 'oculto'));
     boton.addEventListener('click', () => seleccionar(ruta));
 
-    const paradas = crear('div', '', 'paradas');
-    paradas.hidden = true;
-    const listaParadas = crear('ol');
-    ruta.hitos.forEach((h) => listaParadas.append(crear('li', `${h.nombre} (km ${formatoKm(h.km).replace(' km', '')}).`)));
-    paradas.append(crear('h4', 'Paradas'), listaParadas);
+    const { recorrido, elementosParada } = crearRecorrido(ruta);
 
     tarjeta.append(
       crear('h3', ruta.nombre),
@@ -142,13 +173,104 @@ export async function iniciarRutas(mapa) {
       meta,
       crear('p', `En el mapa: ${TRAZOS[ruta.dificultad].texto}.`, 'ruta-trazo'),
       boton,
-      paradas,
+      recorrido,
     );
     lista.append(tarjeta);
-    Object.assign(ruta, { tarjeta, boton, paradas });
+    Object.assign(ruta, { tarjeta, boton, recorrido, elementosParada });
 
     if (mapa) crearCapas(ruta);
   });
+
+  // Alternativa en texto al mapa: paradas y tramos de una ruta
+  function crearRecorrido(ruta) {
+    const recorrido = crear('details', '', 'recorrido');
+    const resumen = crear('summary', 'Recorrido en texto');
+    resumen.append(crear('span', `: ${ruta.nombre}`, 'oculto'));
+
+    const listaParadas = crear('ol', '', 'lista-paradas');
+    const elementosParada = ruta.hitos.map((hito) => {
+      const elemento = crear('li');
+      elemento.append(
+        crear('strong', hito.nombre),
+        crear('p', `Kilómetro ${formatoNumero(hito.km)}. ${hito.descripcion}`),
+      );
+      if (mapa) {
+        const ver = crear('button', 'Mostrar parada en el mapa', 'boton');
+        ver.type = 'button';
+        ver.append(crear('span', `: ${hito.nombre}`, 'oculto'));
+        ver.addEventListener('click', () => mostrarParada(ruta, hito));
+        elemento.append(ver);
+      }
+      listaParadas.append(elemento);
+      return elemento;
+    });
+
+    const listaTramos = crear('ol', '', 'lista-tramos');
+    ruta.tramos.forEach((t) => {
+      const elemento = crear('li');
+      elemento.append(
+        crear('strong', `De ${t.desde} a ${t.hasta}.`),
+        crear('p', `${formatoKm(t.km)}, dirección general ${t.rumbo}. Subida: ${t.subida} m. Bajada: ${t.bajada} m.`),
+      );
+      listaTramos.append(elemento);
+    });
+
+    recorrido.append(
+      resumen,
+      crear('h4', `Paradas (${ruta.hitos.length})`),
+      listaParadas,
+      crear('h4', `Tramos (${ruta.tramos.length})`),
+      listaTramos,
+    );
+
+    // Al desplegar el texto, el mapa muestra la misma ruta (sin mover la página)
+    recorrido.addEventListener('toggle', () => {
+      if (recorrido.open && seleccionada !== ruta) {
+        seleccionar(ruta, { bajarAlMapa: false });
+        // Al cerrarse otro recorrido, este no debe quedar fuera de la vista
+        resumen.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    return { recorrido, elementosParada };
+  }
+
+  // Señala en la lista la parada que se está viendo en el mapa
+  function marcarParada(ruta, hito) {
+    rutas.forEach((r) => r.elementosParada?.forEach((el) => el.removeAttribute('aria-current')));
+    ruta.elementosParada[ruta.hitos.indexOf(hito)].setAttribute('aria-current', 'location');
+  }
+
+  function contenidoPopup(hito) {
+    const popup = crear('div');
+    popup.append(
+      crear('strong', hito.nombre),
+      crear('p', hito.descripcion),
+      crear('p', `A ${formatoKm(hito.km)} de la salida.`),
+    );
+    return popup;
+  }
+
+  // De la lista al mapa
+  function mostrarParada(ruta, hito) {
+    if (seleccionada !== ruta) seleccionar(ruta, { encuadrar: false, bajarAlMapa: false });
+    const [lon, lat] = hito.coordenadas;
+    mapa.setView([lat, lon], 15);
+    L.popup({ offset: [0, hito.km > 0 ? -4 : -24] })
+      .setLatLng([lat, lon])
+      .setContent(contenidoPopup(hito))
+      .openOn(mapa);
+    marcarParada(ruta, hito);
+    estado.textContent = `Parada mostrada en el mapa: ${hito.nombre}, kilómetro ${formatoNumero(hito.km)}.`;
+    bajarHastaElMapa();
+  }
+
+  // En móvil el mapa está arriba: se desplaza la página para que se vea
+  function bajarHastaElMapa() {
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('mapa').scrollIntoView({ block: 'start' });
+    }
+  }
 
   function crearCapas(ruta) {
     // Borde blanco por debajo para que la línea se vea sobre cualquier mapa base
@@ -159,18 +281,15 @@ export async function iniciarRutas(mapa) {
       dashArray: TRAZOS[ruta.dificultad].dashArray,
     });
     linea.bindTooltip(`${ruta.nombre} (${ruta.dificultad})`, { sticky: true });
-    linea.on('click', () => seleccionar(ruta, false));
+    // Del mapa a la lista: al pulsar una línea se abre su recorrido en texto
+    linea.on('click', () => seleccionar(ruta, { encuadrar: false, bajarAlMapa: false }));
 
     // Paradas (la salida ya tiene su propio marcador)
     const puntos = L.layerGroup(ruta.hitos.filter((h) => h.km > 0).map((h) => {
       const [lon, lat] = h.coordenadas;
-      const popup = crear('div');
-      popup.append(
-        crear('strong', h.nombre),
-        crear('p', h.descripcion),
-        crear('p', `A ${formatoKm(h.km)} de la salida.`),
-      );
-      return L.circleMarker([lat, lon], { className: 'punto-hito', radius: 8 }).bindPopup(popup);
+      return L.circleMarker([lat, lon], { className: 'punto-hito', radius: 8 })
+        .bindPopup(contenidoPopup(h))
+        .on('click', () => marcarParada(ruta, h));
     }));
 
     Object.assign(ruta, { borde, linea, puntos, grupo: L.layerGroup([borde, linea]).addTo(mapa) });
@@ -182,7 +301,8 @@ export async function iniciarRutas(mapa) {
       const activa = r === seleccionada;
       r.tarjeta.classList.toggle('activa', activa);
       r.boton.setAttribute('aria-pressed', String(activa));
-      r.paradas.hidden = !activa;
+      r.recorrido.open = activa;
+      if (!activa) r.elementosParada.forEach((el) => el.removeAttribute('aria-current'));
       if (!mapa) return;
       if (activa) {
         r.puntos.addTo(mapa);
@@ -196,17 +316,17 @@ export async function iniciarRutas(mapa) {
     });
   }
 
-  function seleccionar(ruta, moverVista = true) {
+  function seleccionar(ruta, { encuadrar = true, bajarAlMapa = true } = {}) {
     seleccionada = ruta;
+    mapa?.closePopup();
     marcarSeleccion();
-    estado.textContent = `Ruta seleccionada: ${ruta.nombre}.`;
+    // Región "status": el lector de pantalla lee el cambio sin mover el foco
+    const tramos = ruta.tramos.length === 1 ? '1 tramo' : `${ruta.tramos.length} tramos`;
+    estado.textContent = `Ruta seleccionada: ${ruta.nombre}. ${formatoKm(ruta.km)}, ${tramos}. Recorrido en texto desplegado en su tarjeta.`;
 
-    if (!mapa || !moverVista) return;
-    mapa.fitBounds(ruta.linea.getBounds(), { padding: [40, 40] });
-    // En móvil el mapa está arriba: se desplaza la página para que se vea
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      document.getElementById('mapa').scrollIntoView({ block: 'start' });
-    }
+    if (!mapa) return;
+    if (encuadrar) mapa.fitBounds(ruta.linea.getBounds(), { padding: [40, 40] });
+    if (bajarAlMapa) bajarHastaElMapa();
   }
 
   // ---------- Filtros ----------
