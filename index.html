@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Rutas a pie geolocalizadas que salen del Parque Tecnológico de Fuerteventura, en Puerto del Rosario.">
 <title>Sendas de Fuerteventura: rutas a pie desde el Parque Tecnológico</title>
-<!-- Leaflet (mapa). Va antes de style.css para que nuestros estilos puedan ajustarlo -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
@@ -96,7 +95,6 @@
 
       <h2 class="titulo-lista" id="t-lista" tabindex="-1">Rutas disponibles</h2>
       <p class="estado" id="rutas-estado" role="status">Cargando las rutas…</p>
-      <!-- Las tarjetas las crea js/rutas.js a partir de los archivos de data/ -->
       <ul class="rutas" id="lista-rutas" aria-labelledby="t-lista" data-leer></ul>
       <noscript><p>Activa JavaScript para ver las rutas.</p></noscript>
     </section>
@@ -112,7 +110,8 @@
   </main>
 
   <footer class="foot">
-    <p>© 2026 Sendas de Fuerteventura. Trabajo individual de Acaimo Benítez (DAW).</p>
+    <p>© 2026 Acaimo Benítez (DAW). Contenidos y rutas: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="license">CC BY-NC-SA 4.0</a>. Código: licencia MIT.</p>
+    <p>Mapas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> y Esri (atribución completa en cada capa). <a href="legal.html">Aviso legal y privacidad</a></p>
   </footer>
 </div>
 

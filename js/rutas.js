@@ -10,7 +10,7 @@ const TRAZOS = {
   'Difícil': { dashArray: '2 9', texto: 'línea de puntos' },
 };
 
-// ---------- Cálculos ----------
+//  Cálculos 
 
 const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
 
@@ -112,7 +112,7 @@ async function cargarArchivo(url) {
   return prepararRuta(await respuesta.json());
 }
 
-// ---------- Utilidades ----------
+//  Utilidades 
 
 const formatoNumero = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatoKm = (km) => `${formatoNumero(km)} km`;
@@ -125,7 +125,7 @@ function crear(etiqueta, texto, clase) {
   return el;
 }
 
-// ---------- Interfaz ----------
+//  Interfaz 
 
 export async function iniciarRutas(mapa) {
   const lista = document.getElementById('lista-rutas');
@@ -329,7 +329,7 @@ export async function iniciarRutas(mapa) {
     if (bajarAlMapa) bajarHastaElMapa();
   }
 
-  // ---------- Filtros ----------
+  //  Filtros 
 
   function filtrar() {
     const dificultad = filtroDificultad.value; // '' = todas

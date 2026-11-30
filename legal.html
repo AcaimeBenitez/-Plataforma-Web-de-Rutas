@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Licencias, atribuciones y privacidad de Sendas de Fuerteventura.">
+<title>Aviso legal y privacidad: Sendas de Fuerteventura</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a class="sr" href="#contenido">Saltar al contenido</a>
+
+<!-- Barra superior: solo se ve en móvil -->
+<header class="top">
+  <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
+  <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- Menú lateral (hamburguesa en móvil) -->
+<aside class="side" id="menu">
+  <div>
+    <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html#rutas">Rutas</a></li>
+        <li><a href="index.html#mapa">Mapa</a></li>
+      </ul>
+    </nav>
+
+    <section class="Accesibilidad" aria-labelledby="Accesibilidad">
+      <h2 id="Accesibilidad">Accesibilidad</h2>
+      <div class="Accesibilidad-row" role="group" aria-label="Tamaño del texto">
+        <button type="button" id="tm" aria-label="Reducir tamaño del texto">A−</button>
+        <button type="button" id="tn" aria-label="Tamaño de texto normal">A</button>
+        <button type="button" id="tp" aria-label="Aumentar tamaño del texto">A+</button>
+      </div>
+      <button type="button" id="dalt" aria-pressed="false">Modo daltonismo</button>
+      <button type="button" id="leer" aria-pressed="false">Escuchar página</button>
+    </section>
+  </div>
+  <small>Todas las rutas salen del Parque Tecnológico</small>
+</aside>
+
+<div class="app app-legal">
+  <main class="legal" id="contenido" data-leer>
+    <h1>Aviso legal y privacidad</h1>
+
+    <h2>Autoría</h2>
+    <p>Sendas de Fuerteventura es un trabajo académico individual de Acaimo Benítez, del ciclo de Desarrollo de Aplicaciones Web (DAW). No es una web oficial de turismo ni del Parque Tecnológico de Fuerteventura.</p>
+    <p>Para el desarrollo se ha usado asistencia de inteligencia artificial (Claude) en el código, los trazados y los textos.</p>
+
+    <h2>Licencias</h2>
+    <ul>
+      <li><strong>Contenidos, rutas y diseño propios:</strong> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="license">Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional</a>. Se pueden compartir y adaptar citando la autoría, sin uso comercial y con la misma licencia.</li>
+      <li><strong>Código fuente:</strong> licencia MIT. El texto está en el archivo <a href="LICENSE">LICENSE</a>.</li>
+    </ul>
+    <p>Estas licencias no se aplican a los mapas ni a las bibliotecas de terceros, que conservan sus propias condiciones.</p>
+
+    <h2>Atribuciones</h2>
+    <ul>
+      <li><strong>Callejero:</strong> © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Datos con licencia ODbL.</li>
+      <li><strong>Topográfico:</strong> datos © colaboradores de OpenStreetMap y SRTM. Estilo © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA).</li>
+      <li><strong>Satélite:</strong> imágenes © Esri, Maxar, Earthstar Geographics y la comunidad de usuarios GIS.</li>
+      <li><strong>Biblioteca de mapas:</strong> <a href="https://leafletjs.com">Leaflet</a> 1.9.4 (licencia BSD de 2 cláusulas).</li>
+    </ul>
+    <p>Esta versión no usa cartografía ni datos de GRAFCAN (IDECanarias).</p>
+
+    <h2>Rutas</h2>
+    <p>Los trazados y las altitudes son orientativos y no se han verificado sobre el terreno. Pueden pasar por zonas sin camino o de acceso restringido. No los uses para orientarte.</p>
+
+    <h2>Privacidad</h2>
+    <ul>
+      <li><strong>Ubicación:</strong> solo se pide si pulsas «Activar mi ubicación». El código de esta web la usa en tu navegador y no la guarda ni la envía.</li>
+      <li><strong>Ajustes de accesibilidad:</strong> el tamaño del texto y el modo daltonismo se guardan en el almacenamiento local de tu navegador. Puedes borrarlos eliminando los datos del sitio.</li>
+      <li><strong>Servicios externos:</strong> al cargar la página del mapa, tu navegador se conecta con jsDelivr (biblioteca Leaflet) y con el proveedor de la capa elegida (OpenStreetMap, OpenTopoMap o Esri). Reciben datos técnicos como tu dirección IP y, en el caso de los mapas, qué zonas se piden. Si el mapa se centra en ti, esas peticiones permiten deducir tu zona aproximada.</li>
+      <li><strong>Alojamiento:</strong> el servidor que publique la web puede registrar datos técnicos, como la dirección IP.</li>
+      <li><strong>Lectura en voz alta:</strong> la realiza tu navegador o sistema. Algunas voces pueden usar un servicio en línea de su proveedor.</li>
+    </ul>
+    <p>El código propio no usa cookies ni herramientas de analítica.</p>
+
+    <p><a href="index.html">Volver a las rutas</a></p>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Acaimo Benítez (DAW). Contenidos y rutas: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="license">CC BY-NC-SA 4.0</a>. Código: licencia MIT.</p>
+    <p>Mapas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> y Esri (atribución completa en cada capa). <a href="index.html">Volver a las rutas</a></p>
+  </footer>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

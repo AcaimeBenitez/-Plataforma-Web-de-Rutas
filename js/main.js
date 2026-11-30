@@ -31,9 +31,12 @@ menu.addEventListener('click', (e) => {
 });
 
 iniciarAccesibilidad();
-// Si el mapa no carga, mapa vale null y la lista de rutas funciona igualmente
-const mapa = iniciarMapa();
-// La ubicación se prepara antes para que reciba los avisos de las rutas
-iniciarUbicacion(mapa);
-iniciarAvisoConexion();
-iniciarRutas(mapa);
+// legal.html usa este mismo archivo, pero no tiene mapa ni rutas
+if (document.getElementById('mapa-lienzo')) {
+  // Si el mapa no carga, mapa vale null y la lista de rutas funciona igualmente
+  const mapa = iniciarMapa();
+  // La ubicación se prepara antes para que reciba los avisos de las rutas
+  iniciarUbicacion(mapa);
+  iniciarAvisoConexion();
+  iniciarRutas(mapa);
+}
