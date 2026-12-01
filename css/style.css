@@ -1,24 +1,23 @@
 :root {
   --blanco: #ffffff;
-  --marino: #0b1f3a;
-  --verde: #2f6b3f;
-  --verde-osc: #214d2d;
-  --verde-claro: #e9f2ea;
-  --gris: #4a5568;
-  --linea: #d9e2dc;
+  --tinta: #14242e;
+  --arena: #f6f1e7;
+  --arena-osc: #e4dccb;
+  --acento: #9a3b12;
+  --acento-claro: #f3ddd0;
+  --gris: #46565f;
+  --ruta: #50656f;
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 
-  --nav: 230px;
-  --panel: 380px;
+  --panel: 26rem;
+  --radio: .75rem;
 }
 
-/* Modo daltonismo: el verde pasa a naranja oscuro (se distingue del azul marino) */
+/* Modo daltonismo: el terracota pasa a azul */
 html.dalt {
-  --verde: #a84300;
-  --verde-osc: #7d3200;
-  --verde-claro: #fdf0e5;
+  --acento: #0057b8;
+  --acento-claro: #dbe9fa;
 }
 
 * {
@@ -27,15 +26,19 @@ html.dalt {
   padding: 0;
 }
 
-html {
-  font-size: 100%;
+/* El atributo hidden gana siempre, aunque la clase use grid o flex */
+[hidden] {
+  display: none !important;
 }
 
 body {
   font-family: var(--sans);
-  color: var(--marino);
-  background: var(--blanco);
-  line-height: 1.55;
+  color: var(--tinta);
+  background: var(--arena);
+  line-height: 1.5;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -48,404 +51,17 @@ ul {
 
 /* Foco visible para quien navega con teclado */
 :focus-visible {
-  outline: 3px solid var(--marino);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--blanco);
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--blanco);
 }
 
-/* Enlace "Saltar al contenido": oculto hasta que recibe el foco */
-.sr {
-  position: absolute;
-  left: -9999px;
-}
-
-.sr:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 99;
-  background: var(--blanco);
-  padding: .5rem .8rem;
-}
-
-/* Logo */
-.logo {
-  display: block;
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-decoration: none;
-}
-
-.logo span {
-  display: block;
-  font-size: 1.05rem;
-  font-weight: 400;
-}
-
-/* Menú lateral */
-.top {
-  display: none;
-}
-
-.side {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 30;
-  width: var(--nav);
-  padding: 2rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.5rem;
-  overflow-y: auto;
-  border-right: 1px solid var(--linea);
-  background: var(--blanco);
-}
-
-.side nav ul {
-  margin-top: 2rem;
-  display: grid;
-  gap: .25rem;
-}
-
-.side nav a {
-  display: block;
-  padding: .5rem .75rem;
-  border-left: 3px solid transparent;
-  color: var(--gris);
-  text-decoration: none;
-}
-
-.side nav a:hover {
-  color: var(--marino);
-  border-left-color: var(--verde);
-  background: var(--verde-claro);
-}
-
-.side small {
-  color: var(--gris);
-  font-size: .8rem;
-}
-
-/* Sección Accesibilidad (en el menú) */
-.Accesibilidad {
-  margin-top: 2rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--linea);
-  display: grid;
-  gap: .55rem;
-}
-
-.Accesibilidad h2 {
-  font-family: var(--sans);
-  font-size: .95rem;
-  font-weight: 600;
-}
-
-.Accesibilidad-row {
-  display: flex;
-  gap: .4rem;
-}
-
-.Accesibilidad button {
-  border: 1px solid var(--marino);
-  background: var(--blanco);
-  color: var(--marino);
-  padding: .5rem .7rem;
-  font: inherit;
-  font-size: .9rem;
-  cursor: pointer;
-}
-
-.Accesibilidad-row button {
-  flex: 1;
-}
-
-.Accesibilidad button:hover:not(:disabled),
-.Accesibilidad button[aria-pressed="true"] {
-  background: var(--marino);
-  color: var(--blanco);
-}
-
-.Accesibilidad button:disabled {
-  opacity: .4;
-  cursor: default;
-}
-
-/* Layout principal: panel de rutas + mapa */
-.app {
-  margin-left: var(--nav);
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-
-.contenido {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: var(--panel) minmax(0, 1fr);
-}
-
-.panel {
-  position: relative;
-  overflow-y: auto;
-  padding: 1.5rem 1.5rem 2rem;
-  border-right: 1px solid var(--linea);
-}
-
-.panel h1 {
-  font-family: var(--serif);
-  font-size: 1.7rem;
-  line-height: 1.15;
-}
-
-.lead {
-  margin-top: .75rem;
-  color: var(--gris);
-  max-width: 42ch;
-}
-
-.titulo-lista {
-  margin: 1.75rem 0 .75rem;
-  font-family: var(--serif);
-  font-size: 1.25rem;
-}
-
-/* Tarjeta de ruta */
-.rutas {
-  display: grid;
-  gap: .8rem;
-}
-
-.ruta {
-  padding: .9rem 1rem;
-  border: 1px solid var(--linea);
-  border-left: 4px solid var(--verde);
-  background: var(--blanco);
-}
-
-.ruta h3 {
-  font-family: var(--serif);
-  font-size: 1.1rem;
-  line-height: 1.25;
-}
-
-.ruta-meta {
-  margin-top: .5rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .35rem .9rem;
-  color: var(--gris);
-  font-size: .9rem;
-}
-
-.chip {
-  padding: .1rem .55rem;
-  border: 1.5px solid var(--marino);
-  color: var(--marino);
-  font-weight: 600;
-  font-size: .85rem;
-}
-
-/* Zona del mapa (Leaflet se pinta encima en la fase 2) */
-.mapa {
-  position: relative;
-  display: grid;
-  place-items: center;
-  background: var(--verde-claro) center / cover no-repeat;
-}
-
-.mapa-vacio {
-  padding: 1rem;
-  color: var(--marino);
-  text-align: center;
-}
-
-/* Pie */
-.foot {
-  background: var(--marino);
-  color: var(--blanco);
-  padding: .6rem 1.5rem;
-  font-size: .85rem;
-}
-
-/* Responsive: móvil y tableta (hasta 900 px) */
-@media (max-width: 900px) {
-  .top {
-    display: flex;
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 40;
-    height: 60px;
-    padding: 0 1rem 0 1.25rem;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--blanco);
-    border-bottom: 1px solid var(--linea);
-  }
-
-  .top .logo {
-    display: flex;
-    align-items: baseline;
-    gap: .4rem;
-    font-size: 1.15rem;
-  }
-
-  .top .logo span {
-    font-size: .9rem;
-  }
-
-  .burger {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-content: center;
-    gap: 6px;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .burger span {
-    display: block;
-    width: 26px;
-    height: 2px;
-    background: var(--marino);
-    transition: transform .3s, opacity .3s;
-  }
-
-  .burger[aria-expanded="true"] span:nth-child(1) {
-    transform: translateY(8px) rotate(45deg);
-  }
-
-  .burger[aria-expanded="true"] span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .burger[aria-expanded="true"] span:nth-child(3) {
-    transform: translateY(-8px) rotate(-45deg);
-  }
-
-  /* El menú es un cajón que entra desde la izquierda.
-     visibility:hidden evita que el teclado llegue a enlaces fuera de pantalla. */
-  .side {
-    width: min(78vw, 300px);
-    padding-top: 5rem;
-    z-index: 35;
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform .35s, visibility 0s .35s;
-  }
-
-  .side .logo {
-    display: none;
-  }
-
-  .side.open {
-    transform: none;
-    visibility: visible;
-    transition: transform .35s;
-    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45);
-  }
-
-  /* Una columna: mapa arriba, rutas debajo */
-  .app {
-    margin-left: 0;
-    height: auto;
-    min-height: 100dvh;
-    padding-top: 60px;
-  }
-
-  .contenido {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .mapa {
-    order: -1;
-    height: 55dvh;
-    min-height: 320px;
-  }
-
-  .panel {
-    overflow: visible;
-    border-right: 0;
-    padding: 1.25rem 1.25rem 2rem;
-  }
-}
-
-/* Respeta la preferencia del sistema de reducir el movimiento */
-@media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
-}
-
-
-/* Fase 2: mapa Leaflet */
-
-/* El lienzo ocupa toda la zona del mapa; Leaflet dibuja dentro */
-.mapa-lienzo {
-  position: absolute;
-  inset: 0;
-}
-
-/* Foco hacia dentro para que el borde no se recorte */
-.mapa-lienzo:focus-visible {
-  outline-offset: -3px;
-}
-
-.leaflet-container {
-  font-family: var(--sans);
-}
-
-/* Contraste AA: enlaces de la atribución y de los popups en azul marino */
-.leaflet-container a {
-  color: var(--marino);
-}
-
-.leaflet-control-attribution {
-  background: rgba(255, 255, 255, .92);
-}
-
-/* Marcador del Parque Tecnológico (gota verde con borde blanco) */
-.marcador-origen {
-  background: none;
-  border: 0;
-}
-
-.marcador-origen .pin {
-  display: block;
-  width: 26px;
-  height: 26px;
-  margin: 2px;
-  background: var(--verde);
-  border: 3px solid var(--blanco);
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
-}
-
-.leaflet-popup-content {
-  color: var(--marino);
-}
-
-.leaflet-popup-content p {
-  margin: .25rem 0 0;
-}
-
-/* Fase 3: rutas, filtros y líneas del mapa */
-
-/* El atributo hidden gana siempre, aunque la clase use grid o flex */
-[hidden] {
-  display: none !important;
+/* Sobre fondos oscuros, el foco es blanco */
+.top > :focus-visible,
+.nav-barra :focus-visible,
+.foot :focus-visible {
+  outline-color: var(--blanco);
+  box-shadow: none;
 }
 
 /* Texto solo para lectores de pantalla */
@@ -458,180 +74,392 @@ ul {
   white-space: nowrap;
 }
 
+/* Enlaces para saltar: ocultos hasta que reciben el foco */
+.sr {
+  position: absolute;
+  left: -9999px;
+}
+
+.sr:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 1100;
+  background: var(--blanco);
+  color: var(--tinta);
+  padding: .5rem .8rem;
+}
+
+/* Barra superior */
+.top {
+  position: relative;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 3.75rem;
+  padding: .5rem 1.25rem;
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+.logo {
+  margin-right: auto;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.nav-barra {
+  display: flex;
+  gap: .25rem;
+}
+
+.nav-barra a {
+  padding: .6rem .75rem;
+  text-decoration: none;
+}
+
+.nav-barra a:hover {
+  text-decoration: underline;
+}
+
+.burger {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .4rem .9rem;
+  border: 1px solid var(--blanco);
+  border-radius: .5rem;
+  background: none;
+  color: var(--blanco);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.burger[aria-expanded="true"] {
+  background: var(--blanco);
+  color: var(--tinta);
+}
+
+.burger-icono,
+.burger-oculto {
+  display: none;
+}
+
+/* Menú desplegable. visibility:hidden evita que el teclado llegue a él cerrado */
+.menu {
+  position: absolute;
+  top: calc(100% + .4rem);
+  right: 1rem;
+  width: min(18rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--arena-osc);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--tinta);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  visibility: hidden;
+}
+
+.menu.open {
+  visibility: visible;
+}
+
+.nav-menu {
+  display: none;
+}
+
+.Accesibilidad {
+  display: grid;
+  gap: .55rem;
+}
+
+.Accesibilidad h2 {
+  font-size: .95rem;
+}
+
+.Accesibilidad-row {
+  display: flex;
+  gap: .4rem;
+}
+
+.Accesibilidad-row button {
+  flex: 1;
+}
+
+.Accesibilidad button {
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: 1px solid var(--tinta);
+  border-radius: .5rem;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.Accesibilidad button:hover:not(:disabled),
+.Accesibilidad button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+.Accesibilidad button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Escritorio: toda la web en la altura de la pantalla */
+.app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 901px) {
+  body:has(#mapa-lienzo) {
+    height: 100dvh;
+  }
+
+  body:has(#mapa-lienzo) .app {
+    min-height: 0;
+  }
+}
+
+.contenido {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, var(--panel)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.panel {
+  position: relative;
+  overflow-y: auto;
+  padding: 1rem 1.15rem 1.5rem;
+}
+
+.panel h1 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.lead,
 .aviso-trazados {
-  margin-top: 1rem;
+  margin-top: .35rem;
+  color: var(--gris);
+  font-size: .85rem;
+}
+
+.aviso-conexion:not(:empty) {
+  margin-top: .75rem;
   padding: .6rem .8rem;
-  background: var(--verde-claro);
+  border: 2px solid var(--tinta);
+  border-radius: .5rem;
+  font-weight: 600;
   font-size: .9rem;
 }
 
+/* Filtros */
 .filtros {
-  margin-top: 1.25rem;
+  margin-top: .75rem;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  gap: .5rem;
+  font-size: .85rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  border: 0;
+}
+
+.chips input {
+  position: absolute;
+  opacity: 0;
+}
+
+.chips span {
+  display: flex;
   align-items: center;
-  gap: .5rem .75rem;
+  min-height: 2.5rem;
+  padding: 0 .8rem;
+  border: 1px solid var(--tinta);
+  border-radius: 2rem;
+  background: var(--blanco);
+  cursor: pointer;
+}
+
+.chips input:checked + span {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+.chips input:focus-visible + span {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.filtros-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
 }
 
 .filtros select {
-  min-height: 44px;
-  padding: .4rem .5rem;
-  border: 1px solid var(--marino);
+  min-height: 2.5rem;
+  padding: .3rem .5rem;
+  border: 1px solid var(--tinta);
+  border-radius: .5rem;
   background: var(--blanco);
-  color: var(--marino);
+  color: var(--tinta);
   font: inherit;
-}
-
-.filtros .boton {
-  grid-column: 1 / -1;
-  justify-self: start;
 }
 
 .boton {
-  min-height: 44px;
-  padding: .45rem .9rem;
-  border: 1px solid var(--marino);
+  min-height: 2.5rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--tinta);
+  border-radius: .5rem;
   background: var(--blanco);
-  color: var(--marino);
+  color: var(--tinta);
   font: inherit;
-  font-size: .9rem;
+  font-size: .85rem;
   cursor: pointer;
 }
 
 .boton:hover,
 .boton[aria-pressed="true"] {
-  background: var(--marino);
+  background: var(--tinta);
   color: var(--blanco);
 }
 
 .estado {
-  margin-bottom: .75rem;
-  color: var(--gris);
-  font-size: .9rem;
-}
-
-.ruta-desc,
-.ruta-trazo {
-  margin-top: .4rem;
-  color: var(--gris);
-  font-size: .9rem;
-}
-
-.ruta .boton {
-  margin-top: .6rem;
-}
-
-.ruta.activa {
-  border-color: var(--marino);
-  border-left-color: var(--verde);
-  background: var(--verde-claro);
-}
-
-/* Líneas del mapa. El CSS tiene prioridad sobre el color que pone Leaflet,
-   así el modo daltonismo también las cambia */
-.linea-borde {
-  stroke: var(--blanco);
-}
-
-.linea-ruta {
-  stroke: var(--verde);
-}
-
-.linea-ruta.activa {
-  stroke: var(--marino);
-}
-
-.punto-hito {
-  stroke: var(--marino);
-  fill: var(--blanco);
-  fill-opacity: 1;
-}
-
-@media (max-width: 900px) {
-
-  /* Al desplazarse hasta el mapa, que no lo tape la barra superior */
-  .mapa {
-    scroll-margin-top: 60px;
-  }
-}
-
-
-/*  Fase 4: ubicación y aviso de conexión */
-
-.aviso-conexion:not(:empty) {
-  margin-top: 1rem;
-  padding: .6rem .8rem;
-  border: 2px solid var(--marino);
-  font-weight: 600;
-  font-size: .9rem;
-}
-
-.ubicacion {
-  margin-top: 1.25rem;
-  padding: .9rem 1rem;
-  border: 1px solid var(--linea);
-  font-size: .9rem;
-}
-
-.ubicacion h2 {
-  margin-bottom: .5rem;
-  font-family: var(--serif);
-  font-size: 1.1rem;
-}
-
-.ubicacion-botones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-}
-
-.ubicacion p:not(:empty) {
-  margin-top: .5rem;
-}
-
-.ubicacion-nota {
+  margin: .5rem 0;
   color: var(--gris);
   font-size: .8rem;
 }
 
-/* Punto del usuario: relleno azul marino con borde blanco
-   (las paradas son al revés: blancas con borde azul) */
-.punto-usuario {
-  stroke: var(--blanco);
-  stroke-width: 3;
-  fill: var(--marino);
-  fill-opacity: 1;
+/* Tarjetas de ruta */
+.rutas {
+  display: grid;
+  gap: .6rem;
 }
 
-.circulo-precision {
-  stroke: var(--marino);
-  stroke-width: 1;
-  fill: var(--marino);
-  fill-opacity: .12;
+.ruta {
+  padding: .65rem .8rem 0;
+  border: 2px solid var(--arena-osc);
+  border-radius: var(--radio);
+  background: var(--blanco);
 }
 
+.ruta.activa {
+  border-color: var(--acento);
+}
 
-/* Fase 5: recorrido en texto (alternativa al mapa) */
+.ruta-cabecera {
+  position: relative;
+}
 
+.ruta h2 {
+  font-size: .95rem;
+  line-height: 1.3;
+}
+
+.ruta-boton {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Amplía la zona de clic del nombre a toda la cabecera */
+.ruta-boton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ruta-cabecera:hover .ruta-boton {
+  text-decoration: underline;
+}
+
+.ruta-meta {
+  margin-top: .3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .9rem;
+  font-size: .85rem;
+}
+
+.chip {
+  margin-left: auto;
+  padding: 0 .5rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: .4rem;
+  font-weight: 600;
+}
+
+.perfil {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  margin-top: .3rem;
+}
+
+.perfil polygon {
+  fill: var(--acento-claro);
+}
+
+.perfil polyline {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.ruta-extra {
+  display: none;
+  margin-top: .4rem;
+  color: var(--gris);
+  font-size: .85rem;
+}
+
+.ruta.activa .ruta-extra {
+  display: block;
+}
+
+/* Recorrido en texto (alternativa al mapa) */
 .recorrido {
-  margin-top: .6rem;
-  font-size: .9rem;
+  font-size: .85rem;
 }
 
 .recorrido summary {
   scroll-margin-top: 70px;
-  min-height: 44px;
-  padding: .65rem 0;
+  min-height: 2rem;
+  padding: .35rem 0;
   font-weight: 600;
   cursor: pointer;
 }
 
-.recorrido h4 {
+.recorrido h3 {
   margin: .5rem 0 .35rem;
+  font-size: .9rem;
 }
 
 .recorrido ol {
   margin-left: 1.25rem;
+  padding-bottom: .5rem;
 }
 
 .recorrido li {
@@ -645,34 +473,158 @@ ul {
 
 /* Parada que se ve en el mapa: borde y texto, no solo color */
 .recorrido li[aria-current] {
-  border-left-color: var(--marino);
-  background: var(--blanco);
+  border-left-color: var(--tinta);
+  background: var(--arena);
 }
 
-.recorrido li[aria-current]>strong::after {
+.recorrido li[aria-current] > strong::after {
   content: " (en el mapa)";
   font-weight: 400;
 }
 
-/* El enlace para saltar el mapa debe quedar por encima de las capas de Leaflet */
-.mapa .sr:focus {
-  z-index: 1100;
+.ubicacion-nota {
+  margin-top: .75rem;
+  color: var(--gris);
+  font-size: .8rem;
 }
 
-
-/* Fase 6: pie con licencias y página legal */
-
-/* Sobre el pie azul marino, el foco tiene que ser blanco para verse */
-.foot :focus-visible {
-  outline-color: var(--blanco);
-  box-shadow: none;
+/* Mapa */
+.zona-mapa {
+  position: relative;
+  min-width: 0;
 }
 
-.app-legal {
-  height: auto;
-  min-height: 100dvh;
+.mapa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #e9e3d3;
 }
 
+.mapa-vacio {
+  max-width: 28rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.mapa-lienzo {
+  position: absolute;
+  inset: 0;
+}
+
+.mapa-lienzo:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Botón de ubicación flotando sobre el mapa */
+.ubicacion {
+  position: absolute;
+  right: .75rem;
+  bottom: 2rem;
+  z-index: 1000;
+  max-width: min(20rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 3rem);
+  overflow-y: auto;
+  padding: .5rem;
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+  font-size: .85rem;
+}
+
+.ubicacion-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .4rem;
+}
+
+.ubicacion p:not(:empty) {
+  margin-top: .4rem;
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: var(--sans);
+}
+
+.leaflet-container a {
+  color: var(--tinta);
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, .92);
+}
+
+.marcador-origen {
+  background: none;
+  border: 0;
+}
+
+.marcador-origen .pin {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  background: var(--tinta);
+  border: 3px solid var(--blanco);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+}
+
+.leaflet-popup-content {
+  color: var(--tinta);
+}
+
+.leaflet-popup-content p {
+  margin: .25rem 0 0;
+}
+
+/* El CSS tiene prioridad sobre el color de Leaflet, así el modo daltonismo también cambia las líneas */
+.linea-borde {
+  stroke: var(--blanco);
+}
+
+.linea-ruta {
+  stroke: var(--ruta);
+}
+
+.linea-ruta.activa {
+  stroke: var(--acento);
+}
+
+.punto-hito {
+  stroke: var(--tinta);
+  fill: var(--blanco);
+  fill-opacity: 1;
+}
+
+/* Punto del usuario: relleno oscuro con borde blanco (las paradas son al revés) */
+.punto-usuario {
+  stroke: var(--blanco);
+  stroke-width: 3;
+  fill: var(--tinta);
+  fill-opacity: 1;
+}
+
+.circulo-precision {
+  stroke: var(--tinta);
+  stroke-width: 1;
+  fill: var(--tinta);
+  fill-opacity: .12;
+}
+
+/* Pie con licencias y atribuciones */
+.foot {
+  padding: .4rem 1.25rem;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-size: .75rem;
+}
+
+/* Aviso legal */
 .legal {
   flex: 1;
   width: 100%;
@@ -682,13 +634,12 @@ ul {
 
 .legal h1,
 .legal h2 {
-  font-family: var(--serif);
   line-height: 1.2;
 }
 
 .legal h2 {
   margin-top: 1.75rem;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .legal p {
@@ -702,4 +653,92 @@ ul {
 
 .legal li {
   margin-top: .35rem;
+}
+
+/* Móvil y tableta (hasta 900 px) */
+@media (max-width: 900px) {
+  .top {
+    position: sticky;
+    top: 0;
+    gap: .75rem;
+    padding: .5rem 1rem;
+  }
+
+  .logo {
+    font-size: 1rem;
+  }
+
+  .nav-barra,
+  .burger-texto {
+    display: none;
+  }
+
+  .burger-icono {
+    display: inline;
+    font-size: 1.25rem;
+  }
+
+  .burger-oculto {
+    display: block;
+  }
+
+  .menu.open {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25), 0 0 0 100vmax rgba(0, 0, 0, .45);
+  }
+
+  .nav-menu {
+    display: grid;
+    margin-bottom: .75rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--arena-osc);
+  }
+
+  .nav-menu a {
+    padding: .6rem 0;
+  }
+
+  /* Una columna: mapa arriba, rutas debajo */
+  .contenido {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zona-mapa {
+    order: -1;
+  }
+
+  .mapa {
+    position: relative;
+    height: 42dvh;
+    min-height: 260px;
+    scroll-margin-top: 60px;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  /* En móvil, la ubicación va debajo del mapa para no taparlo */
+  .ubicacion {
+    position: static;
+    max-width: none;
+    max-height: none;
+    padding: .5rem 1.15rem;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--arena-osc);
+  }
+
+  .ubicacion-botones {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }

@@ -4,13 +4,14 @@ Web de rutas a pie que salen del **Parque Tecnológico de Fuerteventura** (28.52
 
 - **Web publicada:** PENDIENTE
 - **Figma:** PENDIENTE
-- **Repositorio:** PENDIENTE
+- **Repositorio:** https://github.com/AcaimeBenitez/-Plataforma-Web-de-Rutas
 
 ## Funciones
 
 - Mapa Leaflet con capas callejero, topográfico y satélite.
 - 3 rutas en GeoJSON con distancia, desnivel, dificultad y paradas.
 - Filtros por dificultad y distancia.
+- Perfil de altitud de cada ruta, con descripción en texto.
 - Ubicación en tiempo real, distancia a la salida y parada más cercana (en línea recta).
 - Recorrido en texto de cada ruta, sincronizado con el mapa.
 - Tamaño de texto, modo daltonismo y lectura en voz alta.
@@ -62,9 +63,6 @@ Se ha diseñado con el objetivo WCAG AA: HTML semántico, uso con teclado, foco 
 3. En **Source**, elige **Deploy from a branch**; rama `main`, carpeta `/ (root)`, y guarda.
 4. Espera a que aparezca la dirección (empieza por `https://`) y prueba la web.
 
-## Uso de asistencia de IA
-
-Se ha usado Claude (Anthropic) para generar y revisar código, trazados orientativos, textos y documentación.
 
 ## Licencias y atribuciones
 

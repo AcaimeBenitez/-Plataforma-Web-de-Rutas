@@ -101,6 +101,7 @@ function prepararRuta(geojson) {
     subida,
     bajada,
     dificultad: calcularDificultad(km, subida),
+    perfil: puntos.map((p, i) => ({ km: acumulado[i] / 1000, altitud: p[2] })),
     hitos,
     tramos,
   };
@@ -114,6 +115,8 @@ async function cargarArchivo(url) {
 
 //  Utilidades 
 
+const SVG = 'http://www.w3.org/2000/svg';
+
 const formatoNumero = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatoKm = (km) => `${formatoNumero(km)} km`;
 
@@ -125,13 +128,38 @@ function crear(etiqueta, texto, clase) {
   return el;
 }
 
+// Perfil de altitud en SVG, con la misma escala vertical en todas las rutas
+function crearPerfil(ruta, altitudMaxima) {
+  const ancho = 360;
+  const alto = 40;
+  const total = ruta.perfil[ruta.perfil.length - 1].km;
+  const linea = ruta.perfil
+    .map((p) => `${((p.km / total) * ancho).toFixed(1)},${(alto - 2 - (p.altitud / altitudMaxima) * (alto - 4)).toFixed(1)}`)
+    .join(' ');
+  const altitudes = ruta.perfil.map((p) => p.altitud);
+
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'perfil');
+  svg.setAttribute('viewBox', `0 0 ${ancho} ${alto}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  // Descripción en texto para quien no puede ver el dibujo
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Perfil de altitud aproximado: empieza a ${altitudes[0]} m, mínima ${Math.min(...altitudes)} m, máxima ${Math.max(...altitudes)} m y termina a ${altitudes[altitudes.length - 1]} m.`);
+
+  const area = document.createElementNS(SVG, 'polygon');
+  area.setAttribute('points', `0,${alto} ${linea} ${ancho},${alto}`);
+  const borde = document.createElementNS(SVG, 'polyline');
+  borde.setAttribute('points', linea);
+  svg.append(area, borde);
+  return svg;
+}
+
 //  Interfaz 
 
 export async function iniciarRutas(mapa) {
   const lista = document.getElementById('lista-rutas');
   const estado = document.getElementById('rutas-estado');
   const filtros = document.getElementById('filtros');
-  const filtroDificultad = document.getElementById('f-dificultad');
   const filtroDistancia = document.getElementById('f-distancia');
 
   // allSettled: si un archivo falla, los demás se siguen mostrando
@@ -146,35 +174,40 @@ export async function iniciarRutas(mapa) {
   }
 
   let seleccionada = null;
+  const altitudMaxima = Math.max(...rutas.flatMap((r) => r.perfil.map((p) => p.altitud)));
 
   // Crea la tarjeta y las capas del mapa de cada ruta
   rutas.forEach((ruta) => {
     const tarjeta = crear('li', '', 'ruta');
     const meta = crear('p', '', 'ruta-meta');
     meta.append(
-      crear('span', `Distancia: ${formatoKm(ruta.km)}.`),
-      crear('span', `Subida: ${ruta.subida} m.`),
-      crear('span', `Bajada: ${ruta.bajada} m.`),
-      crear('span', `Dificultad: ${ruta.dificultad}.`, 'chip'),
+      crear('span', formatoKm(ruta.km)),
+      crear('span', `${ruta.subida} m de subida`),
+      crear('span', ruta.dificultad, 'chip'),
     );
 
-    const boton = crear('button', 'Ver en el mapa', 'boton');
+    // El nombre es el botón; con CSS, toda la parte superior de la tarjeta responde al clic
+    const boton = crear('button', ruta.nombre, 'ruta-boton');
     boton.type = 'button';
     boton.setAttribute('aria-pressed', 'false');
-    // El lector de pantalla oye también de qué ruta es el botón
-    boton.append(crear('span', `: ${ruta.nombre}`, 'oculto'));
+    boton.append(crear('span', ': ver en el mapa', 'oculto'));
     boton.addEventListener('click', () => seleccionar(ruta));
+    const titulo = crear('h2');
+    titulo.append(boton);
+
+    const cabecera = crear('div', '', 'ruta-cabecera');
+    cabecera.append(titulo, meta, crearPerfil(ruta, altitudMaxima));
+
+    // Detalles que solo se muestran en la ruta seleccionada
+    const extra = crear('div', '', 'ruta-extra');
+    extra.append(
+      crear('p', ruta.descripcion),
+      crear('p', `Bajada: ${ruta.bajada} m. En el mapa: ${TRAZOS[ruta.dificultad].texto}.`),
+    );
 
     const { recorrido, elementosParada } = crearRecorrido(ruta);
 
-    tarjeta.append(
-      crear('h3', ruta.nombre),
-      crear('p', ruta.descripcion, 'ruta-desc'),
-      meta,
-      crear('p', `En el mapa: ${TRAZOS[ruta.dificultad].texto}.`, 'ruta-trazo'),
-      boton,
-      recorrido,
-    );
+    tarjeta.append(cabecera, extra, recorrido);
     lista.append(tarjeta);
     Object.assign(ruta, { tarjeta, boton, recorrido, elementosParada });
 
@@ -217,9 +250,9 @@ export async function iniciarRutas(mapa) {
 
     recorrido.append(
       resumen,
-      crear('h4', `Paradas (${ruta.hitos.length})`),
+      crear('h3', `Paradas (${ruta.hitos.length})`),
       listaParadas,
-      crear('h4', `Tramos (${ruta.tramos.length})`),
+      crear('h3', `Tramos (${ruta.tramos.length})`),
       listaTramos,
     );
 
@@ -332,7 +365,7 @@ export async function iniciarRutas(mapa) {
   //  Filtros 
 
   function filtrar() {
-    const dificultad = filtroDificultad.value; // '' = todas
+    const dificultad = filtros.elements.dificultad.value; // '' = todas
     const maximo = Number(filtroDistancia.value) || Infinity; // '' = sin límite
     let visibles = 0;
 
@@ -363,6 +396,6 @@ export async function iniciarRutas(mapa) {
 
   // Vista inicial con todas las rutas
   if (mapa) {
-    mapa.fitBounds(L.latLngBounds(rutas.flatMap((r) => r.latlngs)), { padding: [30, 30] });
+    mapa.fitBounds(L.latLngBounds(rutas.flatMap((r) => r.latlngs)), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 90] });
   }
 }

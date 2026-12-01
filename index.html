@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Rutas a pie geolocalizadas que salen del Parque Tecnológico de Fuerteventura, en Puerto del Rosario.">
 <title>Sendas de Fuerteventura: rutas a pie desde el Parque Tecnológico</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314242e'/%3E%3Cpath d='M6 23l7-11 5 7 3-4 5 8z' fill='%239a3b12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
@@ -13,23 +16,23 @@
 
 <a class="sr" href="#contenido">Saltar al contenido</a>
 
-<!-- Barra superior: solo se ve en móvil -->
 <header class="top">
-  <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
-  <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span><span></span>
+  <a class="logo" href="index.html">Sendas de Fuerteventura</a>
+  <nav class="nav-barra" aria-label="Principal">
+    <a href="#rutas">Rutas</a>
+    <a href="#mapa">Mapa</a>
+  </nav>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="burger-icono" aria-hidden="true">☰</span>
+    <span class="burger-texto">Accesibilidad</span>
+    <span class="oculto burger-oculto">Menú y accesibilidad</span>
   </button>
-</header>
 
-<!-- Menú lateral (hamburguesa en móvil) -->
-<aside class="side" id="menu">
-  <div>
-    <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
-    <nav aria-label="Principal">
-      <ul>
-        <li><a href="#rutas">Rutas</a></li>
-        <li><a href="#mapa">Mapa</a></li>
-      </ul>
+  <!-- Menú desplegable: accesibilidad y, en móvil, también la navegación -->
+  <div class="menu" id="menu">
+    <nav class="nav-menu" aria-label="Principal">
+      <a href="#rutas">Rutas</a>
+      <a href="#mapa">Mapa</a>
     </nav>
 
     <section class="Accesibilidad" aria-labelledby="Accesibilidad">
@@ -43,25 +46,58 @@
       <button type="button" id="leer" aria-pressed="false">Escuchar página</button>
     </section>
   </div>
-  <small>Todas las rutas salen del Parque Tecnológico</small>
-</aside>
+</header>
 
 <div class="app">
   <main class="contenido" id="contenido">
 
-    <!-- Panel de rutas. Los bloques con data-leer son los que lee "Escuchar página" -->
     <section class="panel" id="rutas" aria-labelledby="t-rutas">
       <div data-leer>
-        <h1 id="t-rutas">Rutas a pie desde el Parque Tecnológico</h1>
-        <p class="lead">Todas las rutas salen del Parque Tecnológico de Fuerteventura, en Los Estancos (Puerto del Rosario). Elige una para verla en el mapa. Cada ruta tiene también su recorrido en texto, así que puedes consultarla sin usar el mapa.</p>
+        <h1 id="t-rutas" tabindex="-1">Rutas desde el Parque Tecnológico</h1>
+        <p class="lead">Elige una ruta para verla en el mapa o abre su texto.</p>
       </div>
 
-      <p class="aviso-trazados"><strong>Aviso:</strong> los trazados y las altitudes son orientativos y no se han verificado sobre el terreno. No los uses para orientarte.</p>
+      <p class="aviso-trazados"><strong>Aviso:</strong> trazados y altitudes orientativos, sin verificar. No los uses para orientarte.</p>
 
       <p class="aviso-conexion" id="aviso-conexion" role="status"></p>
 
+      <form class="filtros" id="filtros" aria-label="Filtrar rutas" hidden>
+        <fieldset class="chips">
+          <legend class="oculto">Dificultad</legend>
+          <label><input type="radio" name="dificultad" value="" checked><span>Todas</span></label>
+          <label><input type="radio" name="dificultad" value="Fácil"><span>Fácil</span></label>
+          <label><input type="radio" name="dificultad" value="Moderada"><span>Moderada</span></label>
+          <label><input type="radio" name="dificultad" value="Difícil"><span>Difícil</span></label>
+        </fieldset>
+        <div class="filtros-fila">
+          <label for="f-distancia">Distancia máxima</label>
+          <select id="f-distancia">
+            <option value="">Sin límite</option>
+            <option value="5">5 km</option>
+            <option value="10">10 km</option>
+            <option value="15">15 km</option>
+          </select>
+          <button type="reset" class="boton">Quitar filtros</button>
+        </div>
+      </form>
+
+      <p class="estado" id="rutas-estado" role="status">Cargando las rutas…</p>
+      <ul class="rutas" id="lista-rutas" aria-labelledby="t-rutas" data-leer></ul>
+      <noscript><p>Activa JavaScript para ver las rutas.</p></noscript>
+      <p class="ubicacion-nota">Tu posición se usa solo en tu navegador: esta web no la guarda ni la envía.</p>
+    </section>
+
+    <div class="zona-mapa">
+      <!-- Mapa: lo dibuja js/mapa.js con Leaflet dentro de #mapa-lienzo -->
+      <section class="mapa" id="mapa" aria-label="Mapa interactivo de rutas" tabindex="-1">
+        <!-- Solo se ve al recibir el foco: salida rápida del mapa con teclado -->
+        <a class="sr" href="#t-rutas">Saltar el mapa e ir a las rutas en texto</a>
+        <div class="mapa-lienzo" id="mapa-lienzo"></div>
+        <p class="mapa-vacio" id="mapa-aviso">Cargando el mapa…</p>
+      </section>
+
       <section class="ubicacion" aria-labelledby="t-ubicacion">
-        <h2 id="t-ubicacion">Tu ubicación</h2>
+        <h2 id="t-ubicacion" class="oculto">Tu ubicación</h2>
         <div class="ubicacion-botones">
           <button type="button" class="boton" id="btn-ubicacion" aria-pressed="false">Activar mi ubicación</button>
           <button type="button" class="boton" id="btn-centrar" hidden>Centrar el mapa en mí</button>
@@ -72,40 +108,8 @@
           <p id="d-parada" hidden></p>
           <p id="d-precision"></p>
         </div>
-        <p class="ubicacion-nota">Tu posición se usa solo en tu navegador: esta web no la guarda ni la envía.</p>
       </section>
-
-      <form class="filtros" id="filtros" aria-label="Filtrar rutas" hidden>
-        <label for="f-dificultad">Dificultad</label>
-        <select id="f-dificultad">
-          <option value="">Todas</option>
-          <option value="Fácil">Fácil</option>
-          <option value="Moderada">Moderada</option>
-          <option value="Difícil">Difícil</option>
-        </select>
-        <label for="f-distancia">Distancia máxima</label>
-        <select id="f-distancia">
-          <option value="">Sin límite</option>
-          <option value="5">5 km</option>
-          <option value="10">10 km</option>
-          <option value="15">15 km</option>
-        </select>
-        <button type="reset" class="boton">Quitar filtros</button>
-      </form>
-
-      <h2 class="titulo-lista" id="t-lista" tabindex="-1">Rutas disponibles</h2>
-      <p class="estado" id="rutas-estado" role="status">Cargando las rutas…</p>
-      <ul class="rutas" id="lista-rutas" aria-labelledby="t-lista" data-leer></ul>
-      <noscript><p>Activa JavaScript para ver las rutas.</p></noscript>
-    </section>
-
-    <!-- Mapa: lo dibuja js/mapa.js con Leaflet dentro de #mapa-lienzo -->
-    <section class="mapa" id="mapa" aria-label="Mapa interactivo de rutas" tabindex="-1">
-      <!-- Solo se ve al recibir el foco: salida rápida del mapa con teclado -->
-      <a class="sr" href="#t-lista">Saltar el mapa e ir a las rutas en texto</a>
-      <div class="mapa-lienzo" id="mapa-lienzo"></div>
-      <p class="mapa-vacio" id="mapa-aviso">Cargando el mapa…</p>
-    </section>
+    </div>
 
   </main>
 

@@ -3,14 +3,17 @@ import { iniciarMapa } from './mapa.js';
 import { iniciarRutas } from './rutas.js';
 import { iniciarUbicacion, iniciarAvisoConexion } from './ubicacion.js';
 
-//  Menú hamburguesa (móvil) 
+//  Menú desplegable 
 const menu = document.getElementById('menu');
 const burger = document.getElementById('burger');
+const contenido = document.querySelector('.app');
+const movil = window.matchMedia('(max-width: 900px)');
 
 function abrirMenu(abrir) {
   menu.classList.toggle('open', abrir);
   burger.setAttribute('aria-expanded', String(abrir));
-  burger.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+  // En móvil, con el menú abierto, lo que queda detrás no recibe el foco ni los clics
+  contenido.inert = abrir && movil.matches;
 }
 
 burger.addEventListener('click', () => {
@@ -25,9 +28,24 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Al tocar fuera del menú, se cierra
+document.addEventListener('click', (e) => {
+  if (menu.classList.contains('open') && !menu.contains(e.target) && !burger.contains(e.target)) {
+    abrirMenu(false);
+  }
+});
+
+// Al cambiar entre móvil y escritorio, se cierra y no queda nada bloqueado
+movil.addEventListener('change', () => abrirMenu(false));
+
+// En escritorio, se cierra cuando el foco del teclado sale del menú
+document.addEventListener('focusin', (e) => {
+  if (!menu.contains(e.target) && e.target !== burger) abrirMenu(false);
+});
+
 // Al elegir un enlace del menú, se cierra
 menu.addEventListener('click', (e) => {
-  if (e.target.closest('nav a')) abrirMenu(false);
+  if (e.target.closest('a')) abrirMenu(false);
 });
 
 iniciarAccesibilidad();

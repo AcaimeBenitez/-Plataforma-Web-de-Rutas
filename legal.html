@@ -5,29 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Licencias, atribuciones y privacidad de Sendas de Fuerteventura.">
 <title>Aviso legal y privacidad: Sendas de Fuerteventura</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314242e'/%3E%3Cpath d='M6 23l7-11 5 7 3-4 5 8z' fill='%239a3b12'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <a class="sr" href="#contenido">Saltar al contenido</a>
 
-<!-- Barra superior: solo se ve en móvil -->
 <header class="top">
-  <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
-  <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span><span></span>
+  <a class="logo" href="index.html">Sendas de Fuerteventura</a>
+  <nav class="nav-barra" aria-label="Principal">
+    <a href="index.html#rutas">Rutas</a>
+    <a href="index.html#mapa">Mapa</a>
+  </nav>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="burger-icono" aria-hidden="true">☰</span>
+    <span class="burger-texto">Accesibilidad</span>
+    <span class="oculto burger-oculto">Menú y accesibilidad</span>
   </button>
-</header>
 
-<!-- Menú lateral (hamburguesa en móvil) -->
-<aside class="side" id="menu">
-  <div>
-    <a class="logo" href="index.html">Sendas<span>de Fuerteventura</span></a>
-    <nav aria-label="Principal">
-      <ul>
-        <li><a href="index.html#rutas">Rutas</a></li>
-        <li><a href="index.html#mapa">Mapa</a></li>
-      </ul>
+  <!-- Menú desplegable: accesibilidad y, en móvil, también la navegación -->
+  <div class="menu" id="menu">
+    <nav class="nav-menu" aria-label="Principal">
+      <a href="index.html#rutas">Rutas</a>
+      <a href="index.html#mapa">Mapa</a>
     </nav>
 
     <section class="Accesibilidad" aria-labelledby="Accesibilidad">
@@ -41,8 +42,7 @@
       <button type="button" id="leer" aria-pressed="false">Escuchar página</button>
     </section>
   </div>
-  <small>Todas las rutas salen del Parque Tecnológico</small>
-</aside>
+</header>
 
 <div class="app app-legal">
   <main class="legal" id="contenido" data-leer>
@@ -50,7 +50,7 @@
 
     <h2>Autoría</h2>
     <p>Sendas de Fuerteventura es un trabajo académico individual de Acaimo Benítez, del ciclo de Desarrollo de Aplicaciones Web (DAW). No es una web oficial de turismo ni del Parque Tecnológico de Fuerteventura.</p>
-    <p>Para el desarrollo se ha usado asistencia de inteligencia artificial (Claude) en el código, los trazados y los textos.</p>
+    
 
     <h2>Licencias</h2>
     <ul>
