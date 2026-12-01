@@ -2,8 +2,8 @@
 
 Web de rutas a pie que salen del **Parque Tecnológico de Fuerteventura** (28.523652, -13.892905), en Puerto del Rosario. Trabajo individual de Acaimo Benítez (DAW).
 
-- **Web publicada:** PENDIENTE
-- **Figma:** PENDIENTE
+- **Web publicada:** https://acaimebenitez.github.io/-Plataforma-Web-de-Rutas/
+- **Figma:** https://www.figma.com/design/00Z42CQ43plK7hSDxacMwd/Sin-t%C3%ADtulo?node-id=0-1&t=FVQADqokrR8DYHPG-1
 - **Repositorio:** https://github.com/AcaimeBenitez/-Plataforma-Web-de-Rutas
 
 ## Funciones
@@ -69,3 +69,10 @@ Se ha diseñado con el objetivo WCAG AA: HTML semántico, uso con teclado, foco 
 - Código: [MIT](LICENSE).
 - Contenidos y rutas: [CC BY-NC-SA 4.0](LICENSE-CONTENIDO.md).
 - Mapas y bibliotecas: ver [legal.html](legal.html).
+
+## Registro de propiedad intelectual
+
+Obra registrada en Safe Creative con el título «Sendas de Fuerteventura (Web GPS)» y licencia CC BY-NC-SA 4.0.
+
+- Código de registro: 2612017820236
+- Ficha pública: https://www.safecreative.org/work/2612017820236-sendas-de-fuerteventura-web-gps
