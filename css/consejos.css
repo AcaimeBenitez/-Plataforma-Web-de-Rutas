@@ -1,0 +1,39 @@
+/* Solo para consejos.html. Bootstrap se carga antes que style.css y solo se usa en esta página.
+   Aquí se corrigen las pocas reglas de Bootstrap que chocan con el menú y el pie. */
+
+.consejos {
+  flex: 1;
+  width: 100%;
+}
+
+.Accesibilidad h2 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.foot p {
+  margin: 0;
+}
+
+/* Colores de la web en los componentes de Bootstrap (así también cambian con el modo daltonismo) */
+.consejos .progress {
+  --bs-progress-bg: var(--arena-osc);
+  --bs-progress-bar-bg: var(--acento);
+}
+
+/* Casillas con borde oscuro: el gris de Bootstrap no tiene contraste suficiente */
+.consejos .form-check-input {
+  width: 1.25em;
+  height: 1.25em;
+  border-color: var(--tinta);
+}
+
+.consejos .form-check-input:checked {
+  background-color: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.consejos .form-check-input:focus {
+  box-shadow: none;
+}

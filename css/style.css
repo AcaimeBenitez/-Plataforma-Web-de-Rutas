@@ -544,6 +544,29 @@ ul {
   margin-top: .4rem;
 }
 
+/* Resalte breve al pulsar "Rutas" o "Mapa" en el menú */
+.panel h1 {
+  scroll-margin-top: 4.5rem;
+}
+
+.resaltado {
+  outline: 3px solid var(--acento);
+  outline-offset: 4px;
+}
+
+.mapa.resaltado {
+  outline: 0;
+}
+
+.mapa.resaltado::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1100;
+  border: 4px solid var(--acento);
+  pointer-events: none;
+}
+
 /* Leaflet */
 .leaflet-container {
   font-family: var(--sans);

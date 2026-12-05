@@ -48,6 +48,29 @@ menu.addEventListener('click', (e) => {
   if (e.target.closest('a')) abrirMenu(false);
 });
 
+// Enlaces "Rutas" y "Mapa" del menú. En escritorio el panel y el mapa ya se ven a la vez,
+// así que, además de desplazarse, se mueve el foco y se resalta la zona un momento.
+const DESTINOS = { '#rutas': '#t-rutas', '#mapa': '#mapa' };
+
+function irA(hash) {
+  const destino = DESTINOS[hash] && document.querySelector(DESTINOS[hash]);
+  if (!destino) return;
+  destino.scrollIntoView({ block: 'start' });
+  destino.focus({ preventScroll: true });
+  destino.classList.add('resaltado');
+  setTimeout(() => destino.classList.remove('resaltado'), 1500);
+}
+
+// Se gestiona el clic (no el cambio de dirección) para que funcione también al pulsar dos veces el mismo enlace
+document.addEventListener('click', (e) => {
+  const enlace = e.target.closest('a[href^="#"]');
+  const hash = enlace?.getAttribute('href');
+  if (!DESTINOS[hash] || !document.getElementById('mapa-lienzo')) return;
+  e.preventDefault();
+  history.replaceState(null, '', hash);
+  irA(hash);
+});
+
 iniciarAccesibilidad();
 // legal.html usa este mismo archivo, pero no tiene mapa ni rutas
 if (document.getElementById('mapa-lienzo')) {
@@ -56,5 +79,7 @@ if (document.getElementById('mapa-lienzo')) {
   // La ubicación se prepara antes para que reciba los avisos de las rutas
   iniciarUbicacion(mapa);
   iniciarAvisoConexion();
-  iniciarRutas(mapa);
+  // Al llegar desde otra página con #rutas o #mapa, se espera a que se dibujen las tarjetas
+  // para desplazarse (si no, el navegador salta a un punto donde aún no hay contenido)
+  iniciarRutas(mapa).finally(() => irA(location.hash));
 }
